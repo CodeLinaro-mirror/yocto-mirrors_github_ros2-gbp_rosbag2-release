@@ -16,7 +16,6 @@
 
 #include <sys/stat.h>
 
-#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstring>
@@ -24,8 +23,6 @@
 #include <iostream>
 #include <limits>
 #include <memory>
-#include <sstream>
-#include <stdexcept>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -35,7 +32,6 @@
 #include "rcpputils/scope_exit.hpp"
 
 #include "rosbag2_storage/metadata_io.hpp"
-#include "rosbag2_storage/qos.hpp"
 #include "rosbag2_storage/serialized_bag_message.hpp"
 #include "rosbag2_storage/yaml.hpp"
 #include "rosbag2_storage_sqlite3/sqlite_exception.hpp"
@@ -410,7 +406,6 @@ std::shared_ptr<rosbag2_storage::SerializedBagMessage> SqliteStorage::read_next(
   bag_message->serialized_data = std::get<0>(*current_message_row_);
   bag_message->recv_timestamp = std::get<1>(*current_message_row_);
   bag_message->topic_name = std::get<2>(*current_message_row_);
-  bag_message->serialization_format = std::get<4>(*current_message_row_);
 
   // set start time to current time
   // and set seek_row_id to the new row id up
@@ -735,8 +730,7 @@ void prepare_excluded_topics_filter(
 
 void SqliteStorage::prepare_for_reading()
 {
-  std::string statement_str =
-    "SELECT data, timestamp, topics.name, messages.id, topics.serialization_format "
+  std::string statement_str = "SELECT data, timestamp, topics.name, messages.id "
     "FROM messages JOIN topics ON messages.topic_id = topics.id WHERE ";
   std::vector<std::string> where_conditions;
 
@@ -769,8 +763,7 @@ void SqliteStorage::prepare_for_reading()
 
   read_statement_ = database_->prepare_statement(statement_str);
   message_result_ = read_statement_->execute_query<
-    std::shared_ptr<rcutils_uint8_array_t>, rcutils_time_point_value_t, std::string, int,
-    std::string>();
+    std::shared_ptr<rcutils_uint8_array_t>, rcutils_time_point_value_t, std::string, int>();
   current_message_row_ = message_result_.begin();
 }
 

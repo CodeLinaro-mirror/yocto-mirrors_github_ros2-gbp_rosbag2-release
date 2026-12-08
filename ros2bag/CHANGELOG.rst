@@ -2,18 +2,16 @@
 Changelog for package ros2bag
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.35.1 (2026-11-03)
--------------------
-* Stop the recorder and player gracefully on Windows in the end-to-end tests (`#2547 <https://github.com/ros2/rosbag2/issues/2547>`_)
-* Add output URI override to ros2 bag convert (`#2529 <https://github.com/ros2/rosbag2/issues/2529>`_)
-* Replace deprecated argparse.FileType with a path validator in ros2bag (`#2524 <https://github.com/ros2/rosbag2/issues/2524>`_)
-* Use the SPDX identifier Apache-2.0 in license declarations (`#2508 <https://github.com/ros2/rosbag2/issues/2508>`_)
-* Contributors: Chris Lalancette, Michael Carroll, TinyGeek, Tomoya Fujita
-
-0.35.0 (2026-09-12)
+0.33.5 (2026-12-07)
 -------------------
 
-0.34.0 (2026-05-01)
+0.33.4 (2026-09-08)
+-------------------
+
+0.33.3 (2026-05-12)
+-------------------
+
+0.33.2 (2026-04-30)
 -------------------
 
 0.33.1 (2026-04-14)

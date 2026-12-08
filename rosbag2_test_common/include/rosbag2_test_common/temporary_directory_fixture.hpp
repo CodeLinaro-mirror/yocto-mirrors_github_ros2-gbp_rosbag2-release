@@ -45,12 +45,7 @@ public:
 
   ~TemporaryDirectoryFixture() override
   {
-    // Never throw from a destructor; report the leftovers instead.
-    std::error_code ec;
-    std::filesystem::remove_all(std::filesystem::path(temporary_dir_path_), ec);
-    if (ec) {
-      std::cerr << "Failed to remove " << temporary_dir_path_ << ": " << ec.message() << "\n";
-    }
+    std::filesystem::remove_all(std::filesystem::path(temporary_dir_path_));
   }
 
   std::string temporary_dir_path_;

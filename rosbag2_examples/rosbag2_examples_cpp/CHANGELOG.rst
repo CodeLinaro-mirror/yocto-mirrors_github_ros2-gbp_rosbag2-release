@@ -2,19 +2,16 @@
 Changelog for package rosbag2_examples_cpp
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.35.1 (2026-11-03)
+0.33.5 (2026-12-07)
 -------------------
-* Include what you use (`#2498 <https://github.com/ros2/rosbag2/issues/2498>`_)
-* Use the SPDX identifier Apache-2.0 in license declarations (`#2508 <https://github.com/ros2/rosbag2/issues/2508>`_)
-* Contributors: Alejandro Hernández Cordero, Michael Carroll
 
-0.35.0 (2026-09-12)
+0.33.4 (2026-09-08)
 -------------------
-* Granular rclcpp/rclcpp.hpp (`#2483 <https://github.com/ros2/rosbag2/issues/2483>`_)
-* use C++ 20 in default. (`#2447 <https://github.com/ros2/rosbag2/issues/2447>`_)
-* Contributors: Alejandro Hernández Cordero, Tomoya Fujita
 
-0.34.0 (2026-05-01)
+0.33.3 (2026-05-12)
+-------------------
+
+0.33.2 (2026-04-30)
 -------------------
 
 0.33.1 (2026-04-14)

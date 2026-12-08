@@ -18,7 +18,7 @@ from rclpy.serialization import serialize_message
 import rosbag2_py
 
 
-def main():
+def main(args=None):
     writer = rosbag2_py.SequentialWriter()
 
     storage_options = rosbag2_py.StorageOptions(

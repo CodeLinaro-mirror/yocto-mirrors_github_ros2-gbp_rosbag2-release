@@ -2,25 +2,22 @@
 Changelog for package rosbag2_py
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.35.1 (2026-11-03)
+0.33.5 (2026-12-07)
 -------------------
-* Add output URI override to ros2 bag convert (`#2529 <https://github.com/ros2/rosbag2/issues/2529>`_)
-* Include what you use (`#2498 <https://github.com/ros2/rosbag2/issues/2498>`_)
-* Use the SPDX identifier Apache-2.0 in license declarations (`#2508 <https://github.com/ros2/rosbag2/issues/2508>`_)
-* Re-run stubgen (`#2501 <https://github.com/ros2/rosbag2/issues/2501>`_)
-* Contributors: Alejandro Hernández Cordero, Michael Carlstrom, Michael Carroll, TinyGeek
 
-0.35.0 (2026-09-12)
+* Regenerate Python type stubs with ``stubgen`` (`#2501 <https://github.com/ros2/rosbag2/issues/2501>`_) (`#2505 <https://github.com/ros2/rosbag2/issues/2505>`_)
+* Contributors: Michael Carlstrom
+
+0.33.4 (2026-09-08)
 -------------------
-* Granular rclcpp/rclcpp.hpp (`#2483 <https://github.com/ros2/rosbag2/issues/2483>`_)
-* Replace the `rosbag2_py` recorder executor with the `EventsCBGExecutor` (`#2472 <https://github.com/ros2/rosbag2/issues/2472>`_)
-* Cleanup the tests (`#2469 <https://github.com/ros2/rosbag2/issues/2469>`_)
-* Run RMW tests in isolation and call shutdown on error (`#2460 <https://github.com/ros2/rosbag2/issues/2460>`_)
-* use C++ 20 in default. (`#2447 <https://github.com/ros2/rosbag2/issues/2447>`_)
-* Fix verbose info for standalone bag files (`#2449 <https://github.com/ros2/rosbag2/issues/2449>`_)
-* Contributors: Alejandro Hernández Cordero, Chris Lalancette, Old-Ding, Skyler Medeiros, Tomoya Fujita, yadunund
+* Run RMW tests in isolation and call shutdown on error (`#2460 <https://github.com/ros2/rosbag2/issues/2460>`_) (`#2461 <https://github.com/ros2/rosbag2/issues/2461>`_)
+* Replace the `rosbag2_py` recorder executor with the `EventsCBGExecutor` (`#2472 <https://github.com/ros2/rosbag2/issues/2472>`_) (`#2475 <https://github.com/ros2/rosbag2/issues/2475>`_)
+* Contributors: mergify[bot]
 
-0.34.0 (2026-05-01)
+0.33.3 (2026-05-12)
+-------------------
+
+0.33.2 (2026-04-30)
 -------------------
 
 0.33.1 (2026-04-14)

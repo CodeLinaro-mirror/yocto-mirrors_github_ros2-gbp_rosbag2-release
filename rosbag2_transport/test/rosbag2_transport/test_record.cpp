@@ -14,15 +14,9 @@
 
 #include <gmock/gmock.h>
 
-#include <algorithm>
 #include <atomic>
-#include <chrono>
-#include <cstddef>
-#include <cstdint>
 #include <filesystem>
-#include <iostream>
 #include <memory>
-#include <ostream>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -30,35 +24,21 @@
 #include <rosbag2_storage/ros_helper.hpp>
 
 #include "mock_recorder.hpp"
-#include "mock_sequential_writer.hpp"
-#include "rclcpp/event_handler.hpp"
-#include "rclcpp/node.hpp"
-#include "rclcpp/qos.hpp"
-#include "rclcpp/utilities.hpp"
+#include "rclcpp/rclcpp.hpp"
 #include "rcpputils/scope_exit.hpp"
-#include "rcutils/time.h"
-#include "rmw/time.h"
-#include "rmw/types.h"
-#include "rosbag2_cpp/bag_events.hpp"
 
 #include "rosbag2_test_common/publication_manager.hpp"
 #include "rosbag2_test_common/wait_for.hpp"
 #include "rosbag2_test_common/temporary_directory_fixture.hpp"
 
-#include "rosbag2_transport/record_options.hpp"
 #include "rosbag2_transport/recorder.hpp"
 
 #include "test_msgs/msg/arrays.hpp"
 #include "test_msgs/msg/basic_types.hpp"
 #include "test_msgs/message_fixtures.hpp"
-#include "test_msgs/msg/strings.hpp"
 
-#include "rosbag2_storage/message_definition.hpp"
 #include "rosbag2_storage/qos.hpp"
 #include "record_integration_fixture.hpp"
-#include "rosbag2_storage/serialized_bag_message.hpp"
-#include "rosbag2_storage/storage_options.hpp"
-#include "rosbag2_storage/topic_metadata.hpp"
 #include "rosbag2_transport/reader_writer_factory.hpp"
 
 using namespace ::testing;  // NOLINT
@@ -791,42 +771,6 @@ TEST_F(RecordIntegrationTestFixture, add_channel_with_message_definition)
     encoded_message_definition
   );
   recorder->stop();
-}
-
-TEST_F(RecordIntegrationTestFixture, get_subscribed_topics_reflects_subscription_state)
-{
-  auto string_message = get_messages_strings()[0];
-  const std::string test_topic = "/get_subscribed_topics_topic";
-
-  rosbag2_test_common::PublicationManager pub_manager;
-  pub_manager.setup_publisher(test_topic, string_message, 5);
-
-  rosbag2_transport::RecordOptions record_options{};
-  record_options.topics = {test_topic};
-  record_options.input_serialization_format = "rmw_format";
-  record_options.output_serialization_format = "rmw_format";
-  record_options.topic_polling_interval = 50ms;
-
-  auto recorder = std::make_shared<rosbag2_transport::Recorder>(
-    std::move(writer_), storage_options_, record_options);
-  recorder->record();
-
-  ASSERT_TRUE(pub_manager.wait_for_matched(test_topic.c_str()));
-  pub_manager.run_publishers();
-
-  auto observed = rosbag2_test_common::wait_until_condition(
-    [&recorder, &test_topic]() {
-      auto topics = recorder->get_subscribed_topics();
-      return std::find(topics.begin(), topics.end(), test_topic) != topics.end();
-    },
-    std::chrono::seconds(5));
-  ASSERT_TRUE(observed) << "Recorder did not report expected subscription in time";
-
-  auto topics = recorder->get_subscribed_topics();
-  EXPECT_THAT(topics, Contains(test_topic));
-
-  recorder->stop();
-  EXPECT_THAT(recorder->get_subscribed_topics(), IsEmpty());
 }
 
 TEST_F(RecordIntegrationTestFixture, write_message_writes_to_bag)

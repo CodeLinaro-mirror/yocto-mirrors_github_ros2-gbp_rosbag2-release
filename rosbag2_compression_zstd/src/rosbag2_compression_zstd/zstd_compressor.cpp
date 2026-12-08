@@ -13,12 +13,9 @@
 // limitations under the License.
 
 #include <algorithm>
-#include <cerrno>
 #include <chrono>
 #include <cstdio>
-#include <ios>
 #include <memory>
-#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -78,7 +75,9 @@ std::string ZstdCompressor::compress_uri(const std::string & uri)
   do {
     input.read(in_buffer.data(), buff_in_size);
     const auto size = size_t(input.gcount());
-    if (size > 0) {
+    // A read of zero bytes at the end of the file still has to end the frame. That happens
+    // when the file size is a multiple of the input buffer size.
+    if (size > 0 || input.eof()) {
       const ZSTD_EndDirective mode = input.eof() ? ZSTD_e_end : ZSTD_e_continue;
       ZSTD_inBuffer z_in_buffer = {in_buffer.data(), static_cast<size_t>(size), 0};
       int finished;

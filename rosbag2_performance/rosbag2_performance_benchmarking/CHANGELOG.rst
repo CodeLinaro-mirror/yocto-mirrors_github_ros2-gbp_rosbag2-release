@@ -2,21 +2,18 @@
 Changelog for package rosbag2_performance_benchmarking
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.35.1 (2026-11-03)
+0.33.5 (2026-12-07)
 -------------------
-* Include what you use (`#2498 <https://github.com/ros2/rosbag2/issues/2498>`_)
-* Build rosbag2_performance_benchmarking with /bigobj on MSVC (`#2494 <https://github.com/ros2/rosbag2/issues/2494>`_)
-* Use the SPDX identifier Apache-2.0 in license declarations (`#2508 <https://github.com/ros2/rosbag2/issues/2508>`_)
-* Contributors: Alejandro Hernández Cordero, Michael Carroll
 
-0.35.0 (2026-09-12)
+0.33.4 (2026-09-08)
 -------------------
-* Granular rclcpp/rclcpp.hpp (`#2483 <https://github.com/ros2/rosbag2/issues/2483>`_)
-* Replace the `rosbag2_py` recorder executor with the `EventsCBGExecutor` (`#2472 <https://github.com/ros2/rosbag2/issues/2472>`_)
-* use C++ 20 in default. (`#2447 <https://github.com/ros2/rosbag2/issues/2447>`_)
-* Contributors: Alejandro Hernández Cordero, Skyler Medeiros, Tomoya Fujita
+* Replace the `rosbag2_py` recorder executor with the `EventsCBGExecutor` (`#2472 <https://github.com/ros2/rosbag2/issues/2472>`_) (`#2475 <https://github.com/ros2/rosbag2/issues/2475>`_)
+* Contributors: mergify[bot]
 
-0.34.0 (2026-05-01)
+0.33.3 (2026-05-12)
+-------------------
+
+0.33.2 (2026-04-30)
 -------------------
 
 0.33.1 (2026-04-14)

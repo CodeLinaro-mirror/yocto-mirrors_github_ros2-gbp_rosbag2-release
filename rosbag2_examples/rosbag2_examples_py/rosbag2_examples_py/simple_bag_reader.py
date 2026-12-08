@@ -44,9 +44,9 @@ class SimpleBagReader(Node):
             break
 
 
-def main():
+def main(args=None):
     try:
-        with rclpy.init():
+        with rclpy.init(args=args):
             sbr = SimpleBagReader(sys.argv[1])
             rclpy.spin(sbr)
     except (KeyboardInterrupt, ExternalShutdownException):

@@ -2,16 +2,16 @@
 Changelog for package rosbag2_examples_py
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.35.1 (2026-11-03)
--------------------
-* Remove unused args argument from main() in rosbag2_examples_py (`#2520 <https://github.com/ros2/rosbag2/issues/2520>`_)
-* Use the SPDX identifier Apache-2.0 in license declarations (`#2508 <https://github.com/ros2/rosbag2/issues/2508>`_)
-* Contributors: Michael Carroll, Shiven Solanki
-
-0.35.0 (2026-09-12)
+0.33.5 (2026-12-07)
 -------------------
 
-0.34.0 (2026-05-01)
+0.33.4 (2026-09-08)
+-------------------
+
+0.33.3 (2026-05-12)
+-------------------
+
+0.33.2 (2026-04-30)
 -------------------
 
 0.33.1 (2026-04-14)

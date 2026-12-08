@@ -50,9 +50,9 @@ class DataGeneratorNode(Node):
         self.data.data += 1
 
 
-def main():
+def main(args=None):
     try:
-        with rclpy.init():
+        with rclpy.init(args=args):
             dgn = DataGeneratorNode()
             rclpy.spin(dgn)
     except (KeyboardInterrupt, ExternalShutdownException):

@@ -2,23 +2,18 @@
 Changelog for package rosbag2_tests
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.35.1 (2026-11-03)
+0.33.5 (2026-12-07)
 -------------------
-* Stop the recorder and player gracefully on Windows in the end-to-end tests (`#2547 <https://github.com/ros2/rosbag2/issues/2547>`_)
-* Remove the xfail labels and fix the races behind them. (`#2545 <https://github.com/ros2/rosbag2/issues/2545>`_)
-* Remove stale Windows xfail from test_rosbag2_play_end_to_end (`#2542 <https://github.com/ros2/rosbag2/issues/2542>`_)
-* Include what you use (`#2498 <https://github.com/ros2/rosbag2/issues/2498>`_)
-* Use the SPDX identifier Apache-2.0 in license declarations (`#2508 <https://github.com/ros2/rosbag2/issues/2508>`_)
-* Contributors: Alejandro Hernández Cordero, Chris Lalancette, Michael Carroll
 
-0.35.0 (2026-09-12)
+0.33.4 (2026-09-08)
 -------------------
-* Granular rclcpp/rclcpp.hpp (`#2483 <https://github.com/ros2/rosbag2/issues/2483>`_)
-* Run RMW tests in isolation and call shutdown on error (`#2460 <https://github.com/ros2/rosbag2/issues/2460>`_)
-* use C++ 20 in default. (`#2447 <https://github.com/ros2/rosbag2/issues/2447>`_)
-* Contributors: Alejandro Hernández Cordero, Tomoya Fujita, yadunund
+* Run RMW tests in isolation and call shutdown on error (`#2460 <https://github.com/ros2/rosbag2/issues/2460>`_) (`#2461 <https://github.com/ros2/rosbag2/issues/2461>`_)
+* Contributors: mergify[bot]
 
-0.34.0 (2026-05-01)
+0.33.3 (2026-05-12)
+-------------------
+
+0.33.2 (2026-04-30)
 -------------------
 
 0.33.1 (2026-04-14)

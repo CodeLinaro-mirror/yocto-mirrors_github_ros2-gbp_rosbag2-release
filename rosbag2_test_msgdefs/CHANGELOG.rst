@@ -2,15 +2,16 @@
 Changelog for package rosbag2_test_msgdefs
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.35.1 (2026-11-03)
--------------------
-* Remove ADD_LINTER_TESTS from generated-code lint on interface packages (`#2539 <https://github.com/ros2/rosbag2/issues/2539>`_)
-* Contributors: Michael Carroll
-
-0.35.0 (2026-09-12)
+0.33.5 (2026-12-07)
 -------------------
 
-0.34.0 (2026-05-01)
+0.33.4 (2026-09-08)
+-------------------
+
+0.33.3 (2026-05-12)
+-------------------
+
+0.33.2 (2026-04-30)
 -------------------
 
 0.33.1 (2026-04-14)

@@ -15,61 +15,38 @@
 #include "rosbag2_transport/recorder.hpp"
 
 #include <algorithm>
-#include <atomic>
 #include <chrono>
-#include <cstddef>
-#include <cstring>
-#include <exception>
 #include <filesystem>
 #include <functional>
 #include <future>
-#include <limits>
 #include <map>
 #include <memory>
-#include <mutex>
 #include <optional>
 #include <regex>
 #include <stdexcept>
 #include <string>
-#include <type_traits>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
 
 #include "builtin_interfaces/msg/time.hpp"
-#include "keyboard_handler/keyboard_handler_base.hpp"
-#include "rclcpp/expand_topic_or_service_name.hpp"
-#include "rclcpp/generic_subscription.hpp"
-#include "rclcpp/logger.hpp"
-#include "rclcpp/message_info.hpp"
-#include "rclcpp/serialized_message.hpp"
-#include "rclcpp/service.hpp"
-#include "rclcpp/subscription_options.hpp"
-#include "rclcpp/time.hpp"
-#include "rclcpp/utilities.hpp"
 #include "rcutils/allocator.h"
 #include "rclcpp/clock.hpp"
 #include "rclcpp/event.hpp"
 #include "rclcpp/logging.hpp"
-#include "rcutils/types/rcutils_ret.h"
-#include "rmw/rmw.h"
 #include "rmw/types.h"
 #include "rosbag2_cpp/bag_events.hpp"
 #include "rosbag2_cpp/service_utils.hpp"
 #include "rosbag2_cpp/writer.hpp"
-#include "rosbag2_interfaces/srv/get_subscribed_topics.hpp"
 #include "rosbag2_interfaces/srv/snapshot.hpp"
-#include "rosbag2_storage/message_definition.hpp"
 #include "rosbag2_storage/qos.hpp"
 #include "logging.hpp"
-#include "rosbag2_storage/serialized_bag_message.hpp"
 #include "rosbag2_transport/config_options_from_node_params.hpp"
 #include "rosbag2_transport/reader_writer_factory.hpp"
 #include "rosbag2_transport/delayed_action_task_runner.hpp"
 #include "rosbag2_transport/recorder_event_notifier.hpp"
 #include "rosbag2_transport/topic_filter.hpp"
-#include "yaml-cpp/yaml.h"
 
 namespace rosbag2_transport
 {
@@ -217,8 +194,6 @@ public:
   std::unordered_map<std::string, std::string> get_requested_or_available_topics();
 
   void read_static_topics() noexcept;
-
-  std::vector<std::string> get_subscribed_topics() const;
 
   /// Public members for access by wrapper
   std::unordered_set<std::string> topics_warned_about_incompatibility_;
@@ -496,8 +471,6 @@ private:
   std::future<void> discovery_future_;
   std::unordered_map<std::string, rclcpp::QoS> topic_qos_profile_overrides_;
   std::unordered_set<std::string> topic_unknown_types_;
-  rclcpp::Service<rosbag2_interfaces::srv::GetSubscribedTopics>::SharedPtr
-    srv_get_subscribed_topics_;
   rclcpp::Service<rosbag2_interfaces::srv::IsDiscoveryRunning>::SharedPtr srv_is_discovery_running_;
   rclcpp::Service<rosbag2_interfaces::srv::IsPaused>::SharedPtr srv_is_paused_;
   rclcpp::Service<rosbag2_interfaces::srv::Pause>::SharedPtr srv_pause_;
@@ -511,7 +484,6 @@ private:
 
   std::mutex start_stop_transition_mutex_;
   std::mutex discovery_mutex_;
-  mutable std::mutex subscriptions_mutex_;
   std::atomic<bool> discovery_running_ = false;
   std::atomic_uchar paused_ = 0;
   std::atomic<bool> in_recording_ = false;
@@ -664,16 +636,13 @@ void RecorderImpl::stop()
   }
 
   stop_discovery();
-  {
-    // Explicitly disable all subscription's callbacks to avoid UB and receiving new messages on
-    // deleted subscriptions. Note: The callbacks propagated to the executor and may still be in the
-    // executor's queue, but they will no longer be called after this point.
-    std::lock_guard<std::mutex> subscriptions_lock(subscriptions_mutex_);
-    for (auto & [_, subscription] : subscriptions_) {
-      subscription->disable_callbacks();
-    }
-    subscriptions_.clear();
+  // Explicitly disable all subscription's callbacks to avoid UB and receiving new messages on
+  // deleted subscriptions. Note: The callbacks propagated to the executor and may still be in the
+  // executor's queue, but they will no longer be called after this point.
+  for (auto & [_, subscription] : subscriptions_) {
+    subscription->disable_callbacks();
   }
+  subscriptions_.clear();
   writer_->close();  // Call writer->close() to finalize current bag file and write metadata
   {  // Clear pending split request if any
     std::lock_guard<std::mutex> lock(pending_bag_split_request_mutex_);
@@ -1082,17 +1051,6 @@ void RecorderImpl::create_control_services()
       const std::shared_ptr<rosbag2_interfaces::srv::IsPaused::Response> response)
     {
       response->paused = is_paused();
-    });
-
-  srv_get_subscribed_topics_ =
-    node->create_service<rosbag2_interfaces::srv::GetSubscribedTopics>(
-     "~/get_subscribed_topics",
-    [this](
-      const std::shared_ptr<rmw_request_id_t>/* request_header */,
-      const std::shared_ptr<rosbag2_interfaces::srv::GetSubscribedTopics::Request>/* request */,
-      std::shared_ptr<rosbag2_interfaces::srv::GetSubscribedTopics::Response> response)
-    {
-      response->topics = this->get_subscribed_topics();
     });
 }
 
@@ -1548,13 +1506,8 @@ void RecorderImpl::topics_discovery() noexcept
     }
     bool should_update_subscriptions = true;
     while (rclcpp::ok() && discovery_running_) {
-      size_t subscriptions_count = 0u;
-      {
-        std::lock_guard<std::mutex> subscriptions_lock(subscriptions_mutex_);
-        subscriptions_count = subscriptions_.size();
-      }
       if (!record_options_.topics.empty() &&
-        subscriptions_count == record_options_.topics.size())
+        subscriptions_.size() == record_options_.topics.size())
       {
         RCLCPP_INFO(
           node->get_logger(), "All requested topics are subscribed. Stopping discovery...");
@@ -1607,31 +1560,12 @@ std::unordered_map<std::string, std::string>
 RecorderImpl::get_missing_topics(const std::unordered_map<std::string, std::string> & all_topics)
 {
   std::unordered_map<std::string, std::string> missing_topics;
-  std::unordered_set<std::string> subscribed_topics;
-  {
-    std::lock_guard<std::mutex> subscriptions_lock(subscriptions_mutex_);
-    for (const auto & [topic_name, _] : subscriptions_) {
-      subscribed_topics.insert(topic_name);
-    }
-  }
   for (const auto & [topic_name, topic_type] : all_topics) {
-    if (subscribed_topics.find(topic_name) == subscribed_topics.end()) {
+    if (subscriptions_.find(topic_name) == subscriptions_.end()) {
       missing_topics.emplace(topic_name, topic_type);
     }
   }
   return missing_topics;
-}
-
-std::vector<std::string> RecorderImpl::get_subscribed_topics() const
-{
-  std::lock_guard<std::mutex> subscriptions_lock(subscriptions_mutex_);
-  std::vector<std::string> topics;
-  topics.reserve(subscriptions_.size());
-  for (const auto & [topic_name, _] : subscriptions_) {
-    topics.emplace_back(topic_name);
-  }
-  std::sort(topics.begin(), topics.end());
-  return topics;
 }
 
 
@@ -1749,11 +1683,8 @@ uint64_t RecorderImpl::get_total_num_messages_lost_in_transport() const
 
 void RecorderImpl::subscribe_topic(const rosbag2_storage::TopicMetadata & topic)
 {
-  {
-    std::lock_guard<std::mutex> subscriptions_lock(subscriptions_mutex_);
-    if (subscriptions_.find(topic.name) != subscriptions_.end()) {
-      return;
-    }
+  if (subscriptions_.find(topic.name) != subscriptions_.end()) {
+    return;
   }
   // Auto-detect transient-local topics when repeat_all_transient_local_depth is set
   if (record_options_.repeat_all_transient_local_depth > 0 &&
@@ -1794,10 +1725,7 @@ void RecorderImpl::subscribe_topic(const rosbag2_storage::TopicMetadata & topic)
 
   auto subscription = create_subscription(topic.name, topic.type, subscription_qos);
   if (subscription) {
-    {
-      std::lock_guard<std::mutex> subscriptions_lock(subscriptions_mutex_);
-      subscriptions_.insert({topic.name, subscription});
-    }
+    subscriptions_.insert({topic.name, subscription});
     std::optional<size_t> repeat_tl_depth =
       record_options_.repeat_transient_local_messages.count(topic.name) > 0 ?
       std::make_optional(record_options_.repeat_transient_local_messages.at(topic.name)) :
@@ -1976,20 +1904,16 @@ rclcpp::QoS RecorderImpl::subscription_qos_for_topic(const std::string & topic_n
 
 void RecorderImpl::warn_if_new_qos_for_subscribed_topic(const std::string & topic_name)
 {
-  std::shared_ptr<rclcpp::SubscriptionBase> existing_subscription;
-  {
-    std::lock_guard<std::mutex> subscriptions_lock(subscriptions_mutex_);
-    auto iterator = subscriptions_.find(topic_name);
-    if (iterator == subscriptions_.end()) {
-      return;
-    }
-    existing_subscription = iterator->second;
+  auto existing_subscription = subscriptions_.find(topic_name);
+  if (existing_subscription == subscriptions_.end()) {
+    // Not subscribed yet
+    return;
   }
   if (topics_warned_about_incompatibility_.count(topic_name) > 0) {
     // Already warned about this topic
     return;
   }
-  const auto actual_qos = existing_subscription->get_actual_qos();
+  const auto actual_qos = existing_subscription->second->get_actual_qos();
   const auto & used_profile = actual_qos.get_rmw_qos_profile();
   auto publishers_info = node->get_publishers_info_by_topic(topic_name);
   for (const auto & info : publishers_info) {
@@ -2074,13 +1998,6 @@ Recorder::Recorder(const rclcpp::NodeOptions & node_options)
 Recorder::Recorder(
   const std::string & node_name,
   const rclcpp::NodeOptions & node_options)
-: Recorder(node_name, node_options, true)
-{}
-
-Recorder::Recorder(
-  const std::string & node_name,
-  const rclcpp::NodeOptions & node_options,
-  bool start_recording)
 : rclcpp::Node(node_name, node_options)
 {
   rosbag2_storage::StorageOptions storage_options = get_storage_options_from_node_params(*this);
@@ -2097,9 +2014,7 @@ Recorder::Recorder(
   pimpl_ = std::make_unique<RecorderImpl>(
     this, std::move(writer), keyboard_handler,
     storage_options, record_options);
-  if (start_recording) {
-    pimpl_->record();
-  }
+  pimpl_->record();
 }
 
 Recorder::Recorder(
@@ -2257,12 +2172,6 @@ Recorder::is_discovery_running() const
 void Recorder::set_on_start_recording_callback(OnStartRecordingCallback callback) const
 {
   pimpl_->on_start_recording_callback_ = std::move(callback);
-}
-
-std::vector<std::string>
-Recorder::get_subscribed_topics() const
-{
-  return pimpl_->get_subscribed_topics();
 }
 
 void Recorder::read_static_topics() noexcept

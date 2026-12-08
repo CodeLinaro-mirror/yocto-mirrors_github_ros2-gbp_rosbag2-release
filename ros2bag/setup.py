@@ -5,7 +5,7 @@ package_name = 'ros2bag'
 
 setup(
     name=package_name,
-    version='0.35.1',
+    version='0.33.5',
     packages=find_packages(exclude=['test']),
     data_files=[
         ('share/' + package_name, ['package.xml']),
@@ -27,7 +27,7 @@ setup(
     description='Entry point for rosbag in ROS 2',
     long_description="""\
 The package provides the rosbag command for the ROS 2 command line tools.""",
-    license='Apache-2.0',
+    license='Apache License, Version 2.0',
     extras_require={
         'test': [
             'pytest',

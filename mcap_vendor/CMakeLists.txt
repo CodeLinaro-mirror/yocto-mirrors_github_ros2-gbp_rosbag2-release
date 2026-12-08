@@ -3,7 +3,6 @@ project(mcap_vendor LANGUAGES C CXX)
 
 ## Dependencies
 find_package(ament_cmake REQUIRED)
-find_package(ament_cmake_ros_core REQUIRED)
 find_package(lz4_cmake_module REQUIRED)
 find_package(lz4 REQUIRED)
 find_package(zstd_cmake_module REQUIRED)
@@ -15,6 +14,11 @@ if (POLICY CMP0135)
 endif()
 
 ## Compile options
+if(NOT CMAKE_CXX_STANDARD)
+  set(CMAKE_CXX_STANDARD 17)
+  set(CMAKE_CXX_STANDARD_REQUIRED ON)
+  set(CMAKE_CXX_EXTENSIONS OFF)
+endif()
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
@@ -30,8 +34,8 @@ endif()
 macro(build_mcap_vendor)
   include(FetchContent)
   fetchcontent_declare(mcap
-    URL https://github.com/foxglove/mcap/archive/refs/tags/releases/cpp/v2.2.0.tar.gz
-    URL_HASH SHA1=16229a2e669c333cc3a9f2f1ae1ff31fc5ebcb3c # v2.2.0
+    URL https://github.com/foxglove/mcap/archive/refs/tags/releases/cpp/v2.1.3.tar.gz
+    URL_HASH SHA1=591ece619ebff5dfe5234d91c4ea8bb30053c872 # v2.1.3
   )
   fetchcontent_makeavailable(mcap)
 
@@ -46,7 +50,7 @@ macro(build_mcap_vendor)
     "$<BUILD_INTERFACE:${_mcap_include_dir}>"
     "$<INSTALL_INTERFACE:include/${PROJECT_NAME}>"
   )
-  target_link_libraries(mcap ament_cmake_ros_core::ament_ros_defaults LZ4::lz4 zstd::zstd)
+  target_link_libraries(mcap LZ4::lz4 zstd::zstd)
 
   install(
     FILES ${_mcap_installed_headers}
@@ -65,6 +69,7 @@ endmacro()
 ## Call vendor macro
 build_mcap_vendor()
 
+ament_export_include_directories(include/${PROJECT_NAME})
 ament_export_targets(mcap HAS_LIBRARY_TARGET)
 ament_export_dependencies(lz4_cmake_module lz4 zstd_cmake_module zstd)
 
