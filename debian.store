@@ -1,1 +1,1 @@
-{"base": "5ec0e716b", "parent": "debian/rolling/rosbag2_storage_sqlite3", "previous": "944ba1546", "trim": "", "trimbase": ""}
+{"base": "cd75102d8", "parent": "debian/rolling/rosbag2_storage_sqlite3", "previous": "f3ac228cf", "trim": "", "trimbase": ""}
