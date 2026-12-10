@@ -1,1 +1,1 @@
-{"base": "02096460e", "parent": "debian/rolling/rosbag2_storage_default_plugins", "previous": "d8056930c", "trim": "", "trimbase": ""}
+{"base": "7c4a08555", "parent": "debian/rolling/rosbag2_storage_default_plugins", "previous": "2da82e07a", "trim": "", "trimbase": ""}
