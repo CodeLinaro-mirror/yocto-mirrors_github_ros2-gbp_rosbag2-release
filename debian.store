@@ -1,1 +1,1 @@
-{"base": "32334df70", "parent": "debian/rolling/rosbag2_compression_zstd", "previous": "c31931cb6", "trim": "", "trimbase": ""}
+{"base": "208cb8475", "parent": "debian/rolling/rosbag2_compression_zstd", "previous": "6641094e2", "trim": "", "trimbase": ""}
