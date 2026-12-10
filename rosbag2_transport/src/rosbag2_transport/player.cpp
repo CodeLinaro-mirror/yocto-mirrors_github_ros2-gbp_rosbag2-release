@@ -17,6 +17,7 @@
 #include <chrono>
 #include <condition_variable>
 #include <exception>
+#include <functional>
 #include <iostream>
 #include <iterator>
 #include <limits>
@@ -270,10 +271,6 @@ public:
   /// \brief Getter for the number of registered on_play_msg_post_callbacks
   /// \return Number of registered on_play_msg_post_callbacks
   size_t get_number_of_registered_on_play_msg_post_callbacks();
-
-  /// \brief Getter for the first of the currently stored storage options
-  /// \return Copy of the first of the currently stored storage options
-  rosbag2_storage::StorageOptions get_storage_options();
 
   /// \brief Getter for the currently stored storage options
   /// \return Copy of the currently stored storage options
@@ -2450,15 +2447,6 @@ void PlayerImpl::publish_clock_update(const rclcpp::Time & time)
   }
 }
 
-rosbag2_storage::StorageOptions PlayerImpl::get_storage_options()
-{
-  auto all_storage_options = get_all_storage_options();
-  if (all_storage_options.empty()) {
-    throw std::runtime_error("Storage options not available.");
-  }
-  return all_storage_options[0];
-}
-
 std::vector<rosbag2_storage::StorageOptions> PlayerImpl::get_all_storage_options()
 {
   return readers_->get_all_storage_options();
@@ -2473,7 +2461,12 @@ const rosbag2_transport::PlayOptions & PlayerImpl::get_play_options()
 // Player public interface
 
 Player::Player(const rclcpp::NodeOptions & node_options)
-: Player("rosbag2_player", node_options) {}
+: Player("rosbag2_player", node_options)
+{
+  RCLCPP_WARN(this->get_logger(),
+    "The rosbag2_transport::Player composable node is deprecated."
+    " Please use rosbag2::Player instead");
+}
 
 Player::Player(const std::string & node_name, const rclcpp::NodeOptions & node_options)
 : rclcpp::Node(node_name, node_options)
@@ -2719,11 +2712,6 @@ size_t Player::get_number_of_registered_on_play_msg_post_callbacks()
   return pimpl_->get_number_of_registered_on_play_msg_post_callbacks();
 }
 
-rosbag2_storage::StorageOptions Player::get_storage_options()
-{
-  return pimpl_->get_storage_options();
-}
-
 std::vector<rosbag2_storage::StorageOptions> Player::get_all_storage_options()
 {
   return pimpl_->get_all_storage_options();
@@ -2737,6 +2725,27 @@ const rosbag2_transport::PlayOptions & Player::get_play_options()
 }  // namespace rosbag2_transport
 
 #include "rclcpp_components/register_node_macro.hpp"
+
+namespace rclcpp_components
+{
+// Create the deprecated rosbag2_transport::Player component without the deprecated
+// Player(const rclcpp::NodeOptions &) constructor, which the generic NodeFactoryTemplate uses.
+// The specialization keeps the class_loader name used to look up the component.
+template<>
+class NodeFactoryTemplate<rosbag2_transport::Player>: public NodeFactory
+{
+public:
+  NodeInstanceWrapper create_node_instance(const rclcpp::NodeOptions & options) override
+  {
+    auto node = std::make_shared<rosbag2_transport::Player>("rosbag2_player", options);
+    RCLCPP_WARN(node->get_logger(),
+      "The rosbag2_transport::Player composable node is deprecated."
+      " Please use rosbag2::Player instead");
+    return NodeInstanceWrapper(
+      node, std::bind(&rosbag2_transport::Player::get_node_base_interface, node));
+  }
+};
+}  // namespace rclcpp_components
 
 // Register the component with class_loader.
 // This acts as a sort of entry point, allowing the component to be
