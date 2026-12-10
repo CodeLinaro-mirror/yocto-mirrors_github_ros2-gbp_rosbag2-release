@@ -2,27 +2,39 @@
 Changelog for package rosbag2_cpp
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.33.5 (2026-12-07)
+0.36.0 (2026-12-10)
 -------------------
+* Use std::filesystem::path overloads from rcpputils (`#2588 <https://github.com/ros2/rosbag2/issues/2588>`_)
+* Alphabetize dependencies in package.xml files (`#2581 <https://github.com/ros2/rosbag2/issues/2581>`_)
+* removed deprecated API (`#2427 <https://github.com/ros2/rosbag2/issues/2427>`_)
+* Treat wstring as a primitive type in .msg dependency parsing (`#2561 <https://github.com/ros2/rosbag2/issues/2561>`_)
+* Add missing action_msgs test dependency to rosbag2_cpp (`#2562 <https://github.com/ros2/rosbag2/issues/2562>`_)
+* Contributors: Alejandro Hernández Cordero, Barry Xu, Chris Lalancette, Michael Carroll
 
-* Add missing ``action_msgs`` test dependency to ``rosbag2_cpp`` (`#2562 <https://github.com/ros2/rosbag2/issues/2562>`_) (`#2564 <https://github.com/ros2/rosbag2/issues/2564>`_)
-* Treat ``wstring`` as a primitive type in ``.msg`` dependency parsing (`#2561 <https://github.com/ros2/rosbag2/issues/2561>`_) (`#2565 <https://github.com/ros2/rosbag2/issues/2565>`_)
-* Contributors: Barry Xu, Chris Lalancette
-
-0.33.4 (2026-09-08)
+0.35.1 (2026-11-03)
 -------------------
-* Enhance action status topic handling and filtering logic (`#2470 <https://github.com/ros2/rosbag2/issues/2470>`_) (`#2489 <https://github.com/ros2/rosbag2/issues/2489>`_)
-* docs: fix Reader usage examples (`#2455 <https://github.com/ros2/rosbag2/issues/2455>`_) (`#2456 <https://github.com/ros2/rosbag2/issues/2456>`_)
-* [lyrical] Address RHEL uncrustify warning. (backport `#2432 <https://github.com/ros2/rosbag2/issues/2432>`_) (`#2433 <https://github.com/ros2/rosbag2/issues/2433>`_)
-* Contributors: mergify[bot]
+* Fix Invoke deprecation (`#2522 <https://github.com/ros2/rosbag2/issues/2522>`_)
+* Include what you use (`#2498 <https://github.com/ros2/rosbag2/issues/2498>`_)
+* Account for cached messages size in bagfile split-by-size decision (`#2496 <https://github.com/ros2/rosbag2/issues/2496>`_)
+* Remove old-style ament_export_include_directories/libraries calls (`#2519 <https://github.com/ros2/rosbag2/issues/2519>`_)
+* Use the SPDX identifier Apache-2.0 in license declarations (`#2508 <https://github.com/ros2/rosbag2/issues/2508>`_)
+* Contributors: Alejandro Hernández Cordero, Jooyoung Lim, KR Ravindra, Michael Carroll, mosfet80
 
-0.33.3 (2026-05-12)
+0.35.0 (2026-09-12)
 -------------------
+* Support playing bags with topics in mixed serialization formats. (`#2476 <https://github.com/ros2/rosbag2/issues/2476>`_)
+* Enhance action status topic handling and filtering logic (`#2470 <https://github.com/ros2/rosbag2/issues/2470>`_)
+* Cleanup the tests (`#2469 <https://github.com/ros2/rosbag2/issues/2469>`_)
+* docs: fix Reader usage examples (`#2455 <https://github.com/ros2/rosbag2/issues/2455>`_)
+* use C++ 20 in default. (`#2447 <https://github.com/ros2/rosbag2/issues/2447>`_)
+* address RHEL uncrustify warning. (`#2432 <https://github.com/ros2/rosbag2/issues/2432>`_)
+* Contributors: Chris Lalancette, Jakub Gawlik, Tomoya Fujita, Tony Najjar
 
-0.33.2 (2026-04-30)
+0.34.0 (2026-05-01)
 -------------------
-* Removed clang warning (`#2404 <https://github.com/ros2/rosbag2/issues/2404>`_)
-* Contributors: Alejandro Hernández Cordero
+* Address clang warnings in file deletion logging in sequential_writer.cpp (`#2404 <https://github.com/ros2/rosbag2/issues/2404>`_)
+
+* Contributors: Alejandro Hernández Cordero, Michael Orlov
 
 0.33.1 (2026-04-14)
 -------------------

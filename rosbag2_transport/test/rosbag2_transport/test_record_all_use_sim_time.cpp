@@ -14,22 +14,40 @@
 
 #include <gmock/gmock.h>
 
+#include <chrono>
+#include <cstddef>
+#include <cstdint>
+#include <iostream>
 #include <memory>
+#include <ostream>
+#include <stdexcept>
 #include <string>
+#include <thread>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
-#include "rclcpp/rclcpp.hpp"
+#include "mock_sequential_writer.hpp"
+#include "rclcpp/executors/single_threaded_executor.hpp"
+#include "rclcpp/node.hpp"
+#include "rclcpp/node_options.hpp"
+#include "rclcpp/publisher.hpp"
+#include "rclcpp/qos.hpp"
+#include "rclcpp/time.hpp"
+#include "rclcpp/timer.hpp"
+#include "rcpputils/scope_exit.hpp"
 
 #include "rosbag2_test_common/publication_manager.hpp"
 #include "rosbag2_test_common/wait_for.hpp"
 
+#include "rosbag2_transport/record_options.hpp"
 #include "rosbag2_transport/recorder.hpp"
 
 #include "test_msgs/msg/basic_types.hpp"
 #include "test_msgs/message_fixtures.hpp"
 
 #include "record_integration_fixture.hpp"
+#include "rosbag2_storage/serialized_bag_message.hpp"
 #include "rosgraph_msgs/msg/clock.hpp"
 #include "mock_recorder.hpp"
 
@@ -97,7 +115,7 @@ TEST_F(RecordIntegrationTestFixture, record_all_with_sim_time)
 
   rosbag2_transport::RecordOptions record_options =
   {
-    false, false, false, false, {string_topic, clock_topic}, {}, {}, {}, {}, {}, {}, {}, {}, {},
+    false, false, false, false, {string_topic, clock_topic}, {}, {}, {}, {}, {}, {}, {}, {},
     "rmw_format", 100ms
   };
   record_options.use_sim_time = true;

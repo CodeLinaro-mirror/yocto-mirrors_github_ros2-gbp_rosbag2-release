@@ -14,14 +14,17 @@
 
 #include "rosbag2_cpp/rmw_implemented_serialization_format_converter.hpp"
 
+#include <filesystem>
 #include <memory>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
 #include "ament_index_cpp/get_resources.hpp"
 #include "rcpputils/find_library.hpp"
 #include "rcpputils/shared_library.hpp"
+#include "rmw/ret_types.h"
 #include "rmw/rmw.h"
 #include "rosbag2_cpp/converter_interfaces/serialization_format_converter.hpp"
 #include "rosbag2_cpp/logging.hpp"
@@ -86,7 +89,7 @@ public:
           "Unexpectedly could not find library for RMW implementation " << pkg);
         continue;
       }
-      library_ = std::make_shared<rcpputils::SharedLibrary>(libpath);
+      library_ = std::make_shared<rcpputils::SharedLibrary>(std::filesystem::path{libpath});
 
       auto get_format_fn = get_function_from<decltype(&rmw_get_serialization_format)>(
         "rmw_get_serialization_format", library_);

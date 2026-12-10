@@ -16,12 +16,14 @@
 #define ROSBAG2_TRANSPORT__RECORD_OPTIONS_HPP_
 
 #include <chrono>
+#include <cstddef>
+#include <cstdint>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
 #include "keyboard_handler/keyboard_handler.hpp"
-#include "rclcpp/rclcpp.hpp"
+#include "rclcpp/qos.hpp"
 #include "rosbag2_storage/yaml.hpp"
 #include "rosbag2_transport/visibility_control.hpp"
 
@@ -42,8 +44,6 @@ public:
   std::vector<std::string> exclude_topic_types;
   std::vector<std::string> exclude_service_events;  // service event topics list
   std::vector<std::string> exclude_actions;         // actions name list
-  // rmw_serialization_format deprecated. Use output_serialization_format instead
-  std::string rmw_serialization_format;
   std::string input_serialization_format;
   std::string output_serialization_format;
   std::chrono::milliseconds topic_polling_interval{100};

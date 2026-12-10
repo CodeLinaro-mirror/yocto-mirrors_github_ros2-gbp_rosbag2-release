@@ -16,11 +16,21 @@
 #ifndef ROSBAG2_STORAGE__TEST_PLUGIN_HPP_
 #define ROSBAG2_STORAGE__TEST_PLUGIN_HPP_
 
+#include <cstddef>
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <vector>
 
+#include "rcutils/time.h"
+#include "rosbag2_storage/bag_metadata.hpp"
+#include "rosbag2_storage/message_definition.hpp"
 #include "rosbag2_storage/serialized_bag_message.hpp"
+#include "rosbag2_storage/storage_filter.hpp"
+#include "rosbag2_storage/storage_interfaces/base_io_interface.hpp"
+#include "rosbag2_storage/storage_interfaces/base_read_interface.hpp"
+#include "rosbag2_storage/storage_interfaces/base_write_interface.hpp"
+#include "rosbag2_storage/storage_options.hpp"
 #include "rosbag2_storage/topic_metadata.hpp"
 #include "rosbag2_storage/storage_interfaces/read_write_interface.hpp"
 
@@ -46,11 +56,6 @@ public:
   bool has_next() override;
 
   std::shared_ptr<rosbag2_storage::SerializedBagMessage> read_next() override;
-
-  void write(std::shared_ptr<const rosbag2_storage::SerializedBagMessage> msg) override;
-
-  void write(
-    const std::vector<std::shared_ptr<const rosbag2_storage::SerializedBagMessage>> & msg) override;
 
   bool write_message(std::shared_ptr<const rosbag2_storage::SerializedBagMessage> msg) override;
 

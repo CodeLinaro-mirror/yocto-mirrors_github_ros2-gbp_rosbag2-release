@@ -15,13 +15,17 @@
 #include <gmock/gmock.h>
 
 #include <chrono>
+#include <cstddef>
+#include <iostream>
 #include <memory>
+#include <ostream>
 #include <string>
 #include <utility>
 
 #include "test_msgs/msg/arrays.hpp"
 #include "test_msgs/msg/basic_types.hpp"
 #include "test_msgs/message_fixtures.hpp"
+#include "test_msgs/msg/strings.hpp"
 #include "test_msgs/srv/basic_types.hpp"
 #include "test_msgs/action/fibonacci.hpp"
 
@@ -30,10 +34,13 @@
 #include "rosbag2_test_common/publication_manager.hpp"
 #include "rosbag2_test_common/wait_for.hpp"
 
+#include "rosbag2_transport/record_options.hpp"
 #include "rosbag2_transport/recorder.hpp"
 #include "rosbag2_transport/recorder_event_notifier.hpp"
 
 #include "mock_recorder.hpp"
+#include "mock_sequential_writer.hpp"
+#include "rcpputils/scope_exit.hpp"
 #include "record_integration_fixture.hpp"
 
 using namespace std::chrono_literals;  // NOLINT
@@ -62,7 +69,7 @@ TEST_F(RecordIntegrationTestFixture, published_messages_from_multiple_topics_are
       RecorderEventNotifier::get_default_write_split_topic_name(),
       RecorderEventNotifier::get_default_messages_lost_topic_name(),
     },
-    {}, {}, {}, {}, {}, "rmw_format", 100ms
+    {}, {}, {}, {}, "rmw_format", 100ms
   };
   auto recorder = std::make_shared<rosbag2_transport::Recorder>(
     std::move(writer_), storage_options_, record_options);
@@ -111,7 +118,7 @@ TEST_F(RecordIntegrationTestFixture, published_messages_from_multiple_services_a
     "test_service_2");
 
   rosbag2_transport::RecordOptions record_options =
-  {false, true, false, false, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, "rmw_format", 100ms};
+  {false, true, false, false, {}, {}, {}, {}, {}, {}, {}, {}, {}, "rmw_format", 100ms};
   auto recorder = std::make_shared<MockRecorder>(
     std::move(writer_), storage_options_, record_options);
   recorder->record();
@@ -159,7 +166,7 @@ TEST_F(RecordIntegrationTestFixture, published_messages_from_multiple_actions_ar
     "test_action_2");
 
   rosbag2_transport::RecordOptions record_options =
-  {false, false, true, false, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, "rmw_format", 100ms};
+  {false, false, true, false, {}, {}, {}, {}, {}, {}, {}, {}, {}, "rmw_format", 100ms};
   auto recorder = std::make_shared<MockRecorder>(
     std::move(writer_), storage_options_, record_options);
   recorder->record();
@@ -229,7 +236,7 @@ TEST_F(RecordIntegrationTestFixture, published_messages_from_topic_service_actio
       RecorderEventNotifier::get_default_write_split_topic_name(),
       RecorderEventNotifier::get_default_messages_lost_topic_name(),
     },
-    {}, {}, {}, {}, {}, "rmw_format", 100ms
+    {}, {}, {}, {}, "rmw_format", 100ms
   };
   auto recorder = std::make_shared<MockRecorder>(
     std::move(writer_), storage_options_, record_options);
@@ -292,7 +299,7 @@ TEST_F(RecordIntegrationTestFixture, cancel_event_messages_from_action_are_recor
       RecorderEventNotifier::get_default_write_split_topic_name(),
       RecorderEventNotifier::get_default_messages_lost_topic_name(),
     },
-    {}, {}, {}, {}, {}, "rmw_format", 100ms
+    {}, {}, {}, {}, "rmw_format", 100ms
   };
   auto recorder = std::make_shared<MockRecorder>(
     std::move(writer_), storage_options_, record_options);

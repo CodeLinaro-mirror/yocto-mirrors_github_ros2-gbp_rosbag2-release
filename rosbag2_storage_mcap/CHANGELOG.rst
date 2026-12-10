@@ -2,16 +2,27 @@
 Changelog for package rosbag2_storage_mcap
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.33.5 (2026-12-07)
+0.36.0 (2026-12-10)
 -------------------
+* Alphabetize dependencies in package.xml files (`#2581 <https://github.com/ros2/rosbag2/issues/2581>`_)
+* removed deprecated API (`#2427 <https://github.com/ros2/rosbag2/issues/2427>`_)
+* Remove dead EOL-distro compatibility code from rosbag2_storage_mcap (`#2570 <https://github.com/ros2/rosbag2/issues/2570>`_)
+* Contributors: Alejandro Hernández Cordero, Chris Lalancette, Christophe Bedard
 
-0.33.4 (2026-09-08)
+0.35.1 (2026-11-03)
 -------------------
+* Update mcap_vendor to mcap 2.2.0. (`#2538 <https://github.com/ros2/rosbag2/issues/2538>`_)
+* Include what you use (`#2498 <https://github.com/ros2/rosbag2/issues/2498>`_)
+* Remove old-style ament_export_include_directories/libraries calls (`#2519 <https://github.com/ros2/rosbag2/issues/2519>`_)
+* Contributors: Alejandro Hernández Cordero, Chris Lalancette, Jooyoung Lim
 
-0.33.3 (2026-05-12)
+0.35.0 (2026-09-12)
 -------------------
+* Support playing bags with topics in mixed serialization formats. (`#2476 <https://github.com/ros2/rosbag2/issues/2476>`_)
+* use C++ 20 in default. (`#2447 <https://github.com/ros2/rosbag2/issues/2447>`_)
+* Contributors: Chris Lalancette, Tomoya Fujita
 
-0.33.2 (2026-04-30)
+0.34.0 (2026-05-01)
 -------------------
 
 0.33.1 (2026-04-14)

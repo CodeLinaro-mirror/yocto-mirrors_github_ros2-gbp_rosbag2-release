@@ -14,18 +14,27 @@
 
 #include <gmock/gmock.h>
 
+#include <algorithm>
 #include <chrono>
+#include <cstddef>
 #include <filesystem>
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <thread>
 #include <utility>
 #include <vector>
 
+#include "rclcpp/executors/single_threaded_executor.hpp"
+#include "rclcpp/time.hpp"
+#include "rclcpp/utilities.hpp"
+#include "rcpputils/scope_exit.hpp"
 #include "rosbag2_cpp/info.hpp"
 #include "rosbag2_cpp/writer.hpp"
+#include "rosbag2_cpp/writers/sequential_writer.hpp"
 
 #include "rosbag2_storage/metadata_io.hpp"
+#include "rosbag2_storage/storage_options.hpp"
 
 #include "rosbag2_test_common/bag_files_helpers.hpp"
 #include "rosbag2_test_common/client_manager.hpp"
@@ -34,6 +43,7 @@
 #include "rosbag2_test_common/tested_storage_ids.hpp"
 #include "rosbag2_test_common/wait_for.hpp"
 
+#include "rosbag2_transport/record_options.hpp"
 #include "rosbag2_transport/recorder.hpp"
 
 #include "test_msgs/message_fixtures.hpp"
@@ -210,7 +220,7 @@ TEST_P(Rosbag2CPPGetServiceInfoTest, get_service_info_for_bag_with_services_only
   storage_options.storage_id = storage_id;
   storage_options.uri = bag_path_str;
   rosbag2_transport::RecordOptions record_options =
-  {false, true, false, false, {}, {}, {}, {}, {"/rosout"}, {}, {}, {}, {}, {}, "cdr", 100ms};
+  {false, true, false, false, {}, {}, {}, {}, {"/rosout"}, {}, {}, {}, {}, "cdr", 100ms};
   auto recorder = std::make_shared<rosbag2_transport::Recorder>(
     std::move(writer), storage_options, record_options);
   recorder->record();
@@ -296,7 +306,7 @@ TEST_P(Rosbag2CPPGetServiceInfoTest, get_service_info_for_bag_with_topics_and_se
   storage_options.storage_id = storage_id;
   storage_options.uri = bag_path_str;
   rosbag2_transport::RecordOptions record_options =
-  {true, true, false, false, {}, {}, {}, {}, {"/rosout"}, {}, {}, {}, {}, {}, "cdr", 100ms};
+  {true, true, false, false, {}, {}, {}, {}, {"/rosout"}, {}, {}, {}, {}, "cdr", 100ms};
   auto recorder = std::make_shared<rosbag2_transport::Recorder>(
     std::move(writer), storage_options, record_options);
   recorder->record();

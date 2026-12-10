@@ -2,16 +2,30 @@
 Changelog for package rosbag2_storage
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.33.5 (2026-12-07)
+0.36.0 (2026-12-10)
 -------------------
+* Alphabetize dependencies in package.xml files (`#2581 <https://github.com/ros2/rosbag2/issues/2581>`_)
+* removed deprecated API (`#2427 <https://github.com/ros2/rosbag2/issues/2427>`_)
+* Load storage plugins as managed instances (`#2574 <https://github.com/ros2/rosbag2/issues/2574>`_)
+* Tolerate bag metadata written by newer rosbag2 versions (`#2554 <https://github.com/ros2/rosbag2/issues/2554>`_)
+* Fix memory leak in test_qos AdaptiveQoSTest fixture (`#2552 <https://github.com/ros2/rosbag2/issues/2552>`_)
+* Contributors: Alejandro Hernández Cordero, Chris Lalancette, Jose Luis Blanco-Claraco, Michael Carroll
 
-0.33.4 (2026-09-08)
+0.35.1 (2026-11-03)
 -------------------
+* Include what you use (`#2498 <https://github.com/ros2/rosbag2/issues/2498>`_)
+* Remove old-style ament_export_include_directories/libraries calls (`#2519 <https://github.com/ros2/rosbag2/issues/2519>`_)
+* Use the SPDX identifier Apache-2.0 in license declarations (`#2508 <https://github.com/ros2/rosbag2/issues/2508>`_)
+* Contributors: Alejandro Hernández Cordero, Jooyoung Lim, Michael Carroll
 
-0.33.3 (2026-05-12)
+0.35.0 (2026-09-12)
 -------------------
+* Support playing bags with topics in mixed serialization formats. (`#2476 <https://github.com/ros2/rosbag2/issues/2476>`_)
+* Cleanup the tests (`#2469 <https://github.com/ros2/rosbag2/issues/2469>`_)
+* use C++ 20 in default. (`#2447 <https://github.com/ros2/rosbag2/issues/2447>`_)
+* Contributors: Chris Lalancette, Tomoya Fujita
 
-0.33.2 (2026-04-30)
+0.34.0 (2026-05-01)
 -------------------
 
 0.33.1 (2026-04-14)

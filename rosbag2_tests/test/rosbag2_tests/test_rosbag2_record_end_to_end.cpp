@@ -14,22 +14,32 @@
 
 #include <gmock/gmock.h>
 
+#include <chrono>
+#include <csignal>
+#include <cstddef>
+#include <cstdlib>
 #include <filesystem>
 #include <memory>
+#include <sstream>
 #include <string>
 #include <unordered_set>
+#include <vector>
 
-#include "rclcpp/rclcpp.hpp"
+#include "rclcpp/qos.hpp"
 #include "rcpputils/scope_exit.hpp"
 #include "record_fixture.hpp"
+#include "rmw/rmw.h"
 #include "rosbag2_compression_zstd/zstd_decompressor.hpp"
 #include "rosbag2_storage/metadata_io.hpp"
 #include "rosbag2_test_common/publication_manager.hpp"
 #include "rosbag2_test_common/subscription_manager.hpp"
 #include "rosbag2_test_common/process_execution_helpers.hpp"
+#include "rosbag2_test_common/tested_storage_ids.hpp"
 
 #include "test_msgs/msg/arrays.hpp"
 #include "test_msgs/message_fixtures.hpp"
+#include "test_msgs/msg/basic_types.hpp"
+#include "test_msgs/msg/strings.hpp"
 
 namespace fs = std::filesystem;
 
@@ -61,7 +71,6 @@ std::shared_ptr<test_msgs::msg::Strings> create_string_message(
 }
 }  // namespace
 
-#ifndef _WIN32
 TEST_P(RecordFixture, record_end_to_end_test_with_zstd_file_compression) {
   constexpr const char topic_name[] = "/test_topic";
   const auto compression_format = "zstd";
@@ -122,7 +131,6 @@ TEST_P(RecordFixture, record_end_to_end_test_with_zstd_file_compression) {
     EXPECT_EQ(message->string_value, "test");
   }
 }
-#endif
 
 TEST_P(RecordFixture, record_end_to_end_test) {
   auto message = get_messages_strings()[0];
@@ -153,7 +161,6 @@ TEST_P(RecordFixture, record_end_to_end_test) {
   stop_execution(process_handle);
   cleanup_process_handle.cancel();
 
-  finalize_metadata_kludge();
   wait_for_metadata();
   auto test_topic_messages = get_messages_for_topic<test_msgs::msg::Strings>("/test_topic");
   EXPECT_THAT(test_topic_messages, SizeIs(Ge(expected_test_messages)));
@@ -181,7 +188,8 @@ TEST_P(RecordFixture, record_end_to_end_test_with_static_topics_only) {
   unrecorded_message->string_value = "unrecorded_content";
 
   rosbag2_test_common::PublicationManager pub_manager;
-  pub_manager.setup_publisher("/test_topic1", message, expected_test_messages, qos);
+  auto publisher =
+    pub_manager.setup_publisher("/test_topic1", message, expected_test_messages, qos);
   pub_manager.setup_publisher("/unrecorded_topic", unrecorded_message, expected_test_messages, qos);
 
   // _SRC_RESOURCES_DIR_PATH defined in CMakeLists.txt
@@ -196,6 +204,11 @@ TEST_P(RecordFixture, record_end_to_end_test_with_static_topics_only) {
     });
 
   ASSERT_TRUE(pub_manager.wait_for_matched("/test_topic1")) << "Expected find rosbag subscription";
+  // With static topics the recorder subscribes before discovering us, and wait_for_matched() only
+  // shows that we have seen the recorder. Until the recorder has matched us too it drops our
+  // messages, so publish a probe and wait for its ack, which requires that match.
+  publisher->publish(*message);
+  ASSERT_TRUE(publisher->wait_for_all_acked(std::chrono::seconds(10)));
 
   wait_for_storage_file();
 
@@ -204,10 +217,10 @@ TEST_P(RecordFixture, record_end_to_end_test_with_static_topics_only) {
   stop_execution(process_handle);
   cleanup_process_handle.cancel();
 
-  finalize_metadata_kludge();
   wait_for_metadata();
   auto test_topic_messages = get_messages_for_topic<test_msgs::msg::Strings>("/test_topic1");
-  EXPECT_THAT(test_topic_messages, SizeIs(expected_test_messages));
+  // The probe may also have been recorded.
+  EXPECT_THAT(test_topic_messages, SizeIs(Ge(expected_test_messages)));
 
   for (const auto & received_message : test_topic_messages) {
     EXPECT_EQ(received_message->string_value, "test");
@@ -246,7 +259,6 @@ TEST_P(RecordFixture, record_end_to_end_test_start_paused) {
   stop_execution(process_handle);
   cleanup_process_handle.cancel();
 
-  finalize_metadata_kludge();
   wait_for_metadata();
   auto test_topic_messages = get_messages_for_topic<test_msgs::msg::Strings>("/test_topic");
   EXPECT_THAT(test_topic_messages, IsEmpty());
@@ -270,10 +282,6 @@ TEST_P(RecordFixture, record_end_to_end_exits_gracefully_on_sigterm) {
   wait_for_metadata();
 }
 
-// TODO(zmichaels11): Fix and enable this test on Windows.
-// This tests depends on the ability to read the metadata file.
-// Stopping the process on Windows does a hard kill and the metadata file is not written.
-#ifndef _WIN32
 TEST_P(RecordFixture, record_end_to_end_with_splitting_metadata_contains_all_topics) {
   constexpr const int bagfile_split_size = 4 * 1024 * 1024;  // 4MB.
   constexpr const char first_topic_name[] = "/test_topic0";
@@ -328,7 +336,6 @@ TEST_P(RecordFixture, record_end_to_end_with_splitting_metadata_contains_all_top
   EXPECT_NE(topic_names.end(), topic_names.find(first_topic_name));
   EXPECT_NE(topic_names.end(), topic_names.find(second_topic_name));
 }
-#endif
 
 TEST_P(RecordFixture, record_end_to_end_with_splitting_bagsize_split_is_at_least_specified_size) {
   constexpr const char topic_name[] = "/test_topic";
@@ -366,7 +373,6 @@ TEST_P(RecordFixture, record_end_to_end_with_splitting_bagsize_split_is_at_least
   stop_execution(process_handle);
   cleanup_process_handle.cancel();
 
-  finalize_metadata_kludge(expected_splits);
   wait_for_metadata();
   rosbag2_storage::MetadataIo metadata_io;
   const auto metadata = metadata_io.read_metadata(root_bag_path_.generic_string());
@@ -418,7 +424,6 @@ TEST_P(RecordFixture, record_end_to_end_with_splitting_max_size_not_reached) {
   stop_execution(process_handle);
   cleanup_process_handle.cancel();
 
-  finalize_metadata_kludge();
   wait_for_metadata();
   rosbag2_storage::MetadataIo metadata_io;
   const auto metadata = metadata_io.read_metadata(root_bag_path_.generic_string());
@@ -483,7 +488,6 @@ TEST_P(RecordFixture, record_end_to_end_with_splitting_splits_bagfile) {
   cleanup_process_handle.cancel();
 
   wait_for_metadata();
-  finalize_metadata_kludge(expected_splits);
   rosbag2_storage::MetadataIo metadata_io;
   const auto metadata = metadata_io.read_metadata(root_bag_path_.generic_string());
 
@@ -529,7 +533,6 @@ TEST_P(RecordFixture, record_end_to_end_with_duration_splitting_splits_bagfile) 
   stop_execution(process_handle);
   cleanup_process_handle.cancel();
 
-  finalize_metadata_kludge();
   wait_for_metadata();
   rosbag2_storage::MetadataIo metadata_io;
   const auto metadata = metadata_io.read_metadata(root_bag_path_.generic_string());
@@ -576,7 +579,6 @@ TEST_P(RecordFixture, record_end_to_end_test_with_zstd_file_compression_compress
   stop_execution(process_handle);
   cleanup_process_handle.cancel();
 
-  finalize_metadata_kludge(expected_splits);
   wait_for_metadata();
   rosbag2_storage::MetadataIo metadata_io;
   const auto metadata = metadata_io.read_metadata(root_bag_path_.generic_string());
@@ -682,7 +684,6 @@ TEST_P(RecordFixture, record_end_to_end_test_with_cache) {
   stop_execution(process_handle);
   cleanup_process_handle.cancel();
 
-  finalize_metadata_kludge();
   wait_for_metadata();
   auto test_topic_messages =
     get_messages_for_topic<test_msgs::msg::Strings>(topic_name);
@@ -776,7 +777,6 @@ TEST_P(RecordFixture, record_with_max_cache_duration_only_e2e) {
   stop_execution(process_handle);
   cleanup.cancel();
 
-  finalize_metadata_kludge();
   wait_for_metadata();
 
   auto msgs = get_messages_for_topic<test_msgs::msg::Strings>(topic_name);
@@ -813,7 +813,6 @@ TEST_P(RecordFixture, record_with_max_cache_duration_and_size_e2e) {
   stop_execution(process_handle);
   cleanup.cancel();
 
-  finalize_metadata_kludge();
   wait_for_metadata();
 
   auto msgs = get_messages_for_topic<test_msgs::msg::Strings>(topic_name);

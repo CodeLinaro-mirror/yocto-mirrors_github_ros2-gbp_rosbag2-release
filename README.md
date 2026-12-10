@@ -22,7 +22,7 @@ This README has a lot of information. You may want to jump directly to:
 Rosbag2 packages are available via debian packages, and will already be included with any `-ros-base` installation (which is included within `-desktop`)
 
 ```
-$ export ROS_DISTRO=lyrical
+$ export ROS_DISTRO=rolling
 $ sudo apt-get install ros-$ROS_DISTRO-rosbag2
 ```
 
@@ -49,7 +49,7 @@ These verbs are available for `ros2 bag`:
 
 For up-to-date information on the available options for each, use `ros2 bag <verb> --help`.
 
-Moreover, `rosbag2_transport::Player` and `rosbag2_transport::Recorder` components can be instantiated in `rclcpp` component containers, which makes possible to use intra-process communication for greater efficiency.
+Moreover, `rosbag2::Player` and `rosbag2::Recorder` components can be instantiated in `rclcpp` component containers, which makes possible to use intra-process communication for greater efficiency.
 See [composition](#composition) section for details.
 
 
@@ -252,6 +252,8 @@ The Rosbag2 recorder provides the following services for remote control, which c
   * Start topic discovery to automatically find and subscribe to new topics. Has no effect if discovery is already running or if the recorder is not in recording state.
 * `~/stop_discovery [rosbag2_interfaces/srv/StopDiscovery]`
   * Stop topic discovery. Existing subscriptions will be maintained, but new topics will not be discovered automatically.
+* `~/get_subscribed_topics [rosbag2_interfaces/srv/GetSubscribedTopics]`
+  * Returns the list of fully qualified names of topics currently subscribed by the recorder.
 
 These services enable full remote control of the recording process, allowing you to start and stop recording sessions, manage topic discovery, and control the recording state without restarting the recorder node.
 
@@ -530,6 +532,18 @@ This file must contain a top-level key `output_bags`, which contains a list of t
 The only required value in the output bags is `uri` and `storage_id`. All other values are
 optional (however, if no topic selection is specified, this output bag will be empty!).
 
+For a single output bag, `--output-uri PATH` overrides the output `uri`, so the same YAML file
+can be reused when converting multiple bags:
+
+```bash
+ros2 bag convert -i input_a -o output_options.yaml --output-uri input_a_filtered
+ros2 bag convert -i input_b -o output_options.yaml --output-uri input_b_filtered
+```
+
+The output entry may omit `uri` when this option is used. `PATH` is the output bag directory;
+the writer generates the storage filenames inside it. The override requires exactly one entry
+in `output_bags`. Without it, all output destinations come from the YAML file as before.
+
 This example notes all fields that can have an effect, with a comment on the required ones.
 
 ```yaml
@@ -700,7 +714,7 @@ For example, if we named the above XML launch script, `record_all.launch.xml`:
 $ ros2 launch record_all.launch.xml
 ```
 
-You can also invoke the `play` and `record` functionalities provided by `rosbag2_transport` package as nodes.
+You can also invoke the `play` and `record` functionalities provided by the `rosbag2` package as nodes, using its `player` and `recorder` executables.
 The advantage to use this invocation strategy is that the Python layer handling the `ros2 bag` CLI is completely skipped.
 
 ```python
@@ -709,7 +723,7 @@ import launch
 def generate_launch_description():
     return launch.LaunchDescription([
         launch.actions.Node(
-            package='rosbag2_transport',
+            package='rosbag2',
             executable='player',
             name='player',
             output="screen",
@@ -760,8 +774,8 @@ def generate_launch_description():
             executable='component_container',
             composable_node_descriptions=[
                 launch_ros.descriptions.ComposableNode(
-                    package='rosbag2_transport',
-                    plugin='rosbag2_transport::Player',
+                    package='rosbag2',
+                    plugin='rosbag2::Player',
                     name='player',
                     parameters=dump_params("/path/to/params.yaml", "player"),
                     extra_arguments=[{'use_intra_process_comms': True}]
@@ -813,7 +827,28 @@ player:
       storage_config_uri: ""
 ```
 
+A component can also be loaded in an already running container from the command line:
+
+```
+$ ros2 component load /ComponentManager rosbag2 rosbag2::Player -p storage.uri:=/path/to/rosbag/file -p play.loop:=true
+```
+
+The `rosbag2_transport::Player` and `rosbag2_transport::Recorder` components, and the `player` and `recorder` executables of the `rosbag2_transport` package, are deprecated: use the ones from the `rosbag2` package instead.
+
 For a full list of available parameters, you can refer to [`player`](rosbag2_transport/test/resources/player_node_params.yaml) and [`recorder`](rosbag2_transport/test/resources/recorder_node_params.yaml) configurations from the `test` folder of `rosbag2_transport`.
+
+The recorder constructors taking only node options, or a node name and node options, start recording automatically.
+C++ applications that need to finish initialization before recording can use the three-argument constructor:
+
+```cpp
+auto recorder = std::make_shared<rosbag2_transport::Recorder>(
+  "my_recorder", node_options, false);
+// Finish application setup, then choose the output URI and start recording.
+recorder->record("/path/to/destination/folder");
+```
+
+Storage and recording options are still initialized from node parameters.
+Recording can also be started later through the recorder's `~/record` service.
 
 ## Plugin implementation
 

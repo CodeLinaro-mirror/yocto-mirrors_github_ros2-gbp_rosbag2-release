@@ -14,16 +14,22 @@
 
 #include "rosbag2_transport/bag_rewrite.hpp"
 
+#include <cstddef>
 #include <map>
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
 
+#include "rclcpp/qos.hpp"
 #include "rosbag2_cpp/reader.hpp"
 #include "rosbag2_cpp/writer.hpp"
+#include "rosbag2_storage/message_definition.hpp"
+#include "rosbag2_storage/serialized_bag_message.hpp"
+#include "rosbag2_storage/topic_metadata.hpp"
 #include "rosbag2_transport/reader_writer_factory.hpp"
 #include "rosbag2_transport/topic_filter.hpp"
 
@@ -131,10 +137,6 @@ setup_topic_filtering(
     auto filtered_topics_and_types = topic_filter.filter_topics(input_topics);
 
     std::string output_serialization_format = record_options.output_serialization_format;
-    // Fall back to the deprecated rmw_serialization_format if output format is unspecified
-    if (!record_options.rmw_serialization_format.empty() && output_serialization_format.empty()) {
-      output_serialization_format = record_options.rmw_serialization_format;
-    }
 
     // Done filtering - set up writer
     for (const auto & [topic_name, topic_type] : filtered_topics_and_types) {

@@ -14,12 +14,23 @@
 
 #include <gmock/gmock.h>
 
+#include <cstddef>
+#include <sstream>
 #include <string>
 #include <vector>
 
+#include "rcl/graph.h"
+#include "rcl/types.h"
+#include "rclcpp/duration.hpp"
+#include "rclcpp/node_interfaces/node_graph_interface.hpp"
+#include "rclcpp/qos.hpp"
+#include "rcutils/allocator.h"
+#include "rmw/time.h"
+#include "rmw/topic_endpoint_info.h"
 #include "rmw/types.h"
 
 #include "rosbag2_storage/qos.hpp"
+#include "yaml-cpp/yaml.h"
 
 TEST(TestQoS, serialization)
 {
@@ -77,6 +88,22 @@ TEST(TestQoS, supports_version_4)
 
   EXPECT_EQ(actual_qos.reliability, expected_qos.reliability);
   EXPECT_EQ(actual_qos.durability, expected_qos.durability);
+}
+
+TEST(TestQoS, to_rclcpp_qos_vector_tolerates_unknown_format)
+{
+  // QoS profiles in a format unknown to this version (e.g. written by a newer rosbag2)
+  // must not throw, but fall back to an empty vector
+  const std::string serialized_profiles =
+    "- history: unknown\n"
+    "  depth: 0\n"
+    "  reliability: reliable\n"
+    "  durability: transient_local\n"
+    "  deadline: infinite\n";
+
+  std::vector<rclcpp::QoS> profiles;
+  ASSERT_NO_THROW(profiles = rosbag2_storage::to_rclcpp_qos_vector(serialized_profiles, 9));
+  EXPECT_TRUE(profiles.empty());
 }
 
 TEST(TestQoS, detect_new_qos_fields)
@@ -162,7 +189,9 @@ public:
     ret |= rmw_topic_endpoint_info_set_endpoint_type(&info, RMW_ENDPOINT_PUBLISHER);
     ret |= rmw_topic_endpoint_info_set_qos_profile(&info, &qos.get_rmw_qos_profile());
     EXPECT_EQ(ret, RCL_RET_OK);
-    return rclcpp::TopicEndpointInfo(info);
+    rclcpp::TopicEndpointInfo endpoint(info);
+    EXPECT_EQ(rmw_topic_endpoint_info_fini(&info, &allocator), RMW_RET_OK);
+    return endpoint;
   }
 
   void add_endpoint(const rclcpp::QoS & qos)
