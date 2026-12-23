@@ -15,27 +15,15 @@
 #ifndef ROSBAG2_TEST_COMMON__PUBLICATION_MANAGER_HPP_
 #define ROSBAG2_TEST_COMMON__PUBLICATION_MANAGER_HPP_
 
-#include <chrono>
-#include <cstdint>
 #include <cstring>
 #include <functional>
 #include <future>
 #include <memory>
-#include <ratio>
 #include <string>
-#include <thread>
 #include <utility>
 #include <vector>
 
-// rclcpp headers must be included before the Windows specific includes.
-#include "rclcpp/clock.hpp"
-#include "rclcpp/logger.hpp"
-#include "rclcpp/logging.hpp"
-#include "rclcpp/node.hpp"
-#include "rclcpp/node_options.hpp"
-#include "rclcpp/publisher_base.hpp"
-#include "rclcpp/qos.hpp"
-#include "rclcpp/utilities.hpp"
+#include "rclcpp/rclcpp.hpp"  // rclcpp must be included before the Windows specific includes.
 #include "test_msgs/msg/basic_types.hpp"
 
 using namespace std::chrono_literals;  // NOLINT
@@ -52,9 +40,8 @@ public:
         rclcpp::NodeOptions().start_parameter_event_publisher(false).enable_rosout(false)))
   {}
 
-  /// \return The publisher that was created, so callers can publish on it directly.
   template<class MsgT>
-  std::shared_ptr<rclcpp::Publisher<MsgT>> setup_publisher(
+  void setup_publisher(
     const std::string & topic_name,
     const std::shared_ptr<MsgT> message,
     const size_t repetition,
@@ -64,9 +51,8 @@ public:
     return setup_publisher(topic_name, *message, repetition, qos, interval);
   }
 
-  /// \return The publisher that was created, so callers can publish on it directly.
   template<class MsgT>
-  std::shared_ptr<rclcpp::Publisher<MsgT>> setup_publisher(
+  void setup_publisher(
     const std::string & topic_name,
     const MsgT & message,
     const size_t repetition,
@@ -90,7 +76,6 @@ public:
       };
 
     publishers_.push_back(std::make_pair(publisher, publisher_fcn));
-    return publisher;
   }
 
   void run_publishers(bool verbose = false) const
@@ -190,7 +175,7 @@ private:
 /// \details Will assign current repetition number to the message->uint64_value and timestamp
 /// from steady clock to the message->int64_value for each publishing message.
 template<>
-std::shared_ptr<rclcpp::Publisher<test_msgs::msg::BasicTypes>> PublicationManager::setup_publisher(
+void PublicationManager::setup_publisher(
   const std::string & topic_name,
   const test_msgs::msg::BasicTypes & message,
   const size_t repetition,
@@ -217,7 +202,6 @@ std::shared_ptr<rclcpp::Publisher<test_msgs::msg::BasicTypes>> PublicationManage
     };
 
   publishers_.push_back(std::make_pair(publisher, publisher_fcn));
-  return publisher;
 }
 
 }  // namespace rosbag2_test_common

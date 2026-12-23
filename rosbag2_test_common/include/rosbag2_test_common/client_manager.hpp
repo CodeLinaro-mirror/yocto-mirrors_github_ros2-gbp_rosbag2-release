@@ -16,27 +16,14 @@
 #define ROSBAG2_TEST_COMMON__CLIENT_MANAGER_HPP_
 
 #include <chrono>
-#include <cstddef>
 #include <memory>
 #include <string>
-#include <thread>
 #include <utility>
 #include <vector>
 
 #include "rcl/service_introspection.h"
 
-// rclcpp headers must be included before the Windows specific includes.
-#include "rclcpp/client.hpp"
-#include "rclcpp/clock.hpp"
-#include "rclcpp/executors.hpp"
-#include "rclcpp/executors/single_threaded_executor.hpp"
-#include "rclcpp/future_return_code.hpp"
-#include "rclcpp/logging.hpp"
-#include "rclcpp/node.hpp"
-#include "rclcpp/node_options.hpp"
-#include "rclcpp/qos.hpp"
-#include "rclcpp/service.hpp"
-#include "rmw/types.h"
+#include "rclcpp/rclcpp.hpp"  // rclcpp must be included before the Windows specific includes.
 
 namespace rosbag2_test_common
 {

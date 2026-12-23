@@ -16,8 +16,6 @@
 #define ROSBAG2_TRANSPORT__PLAYER_HPP_
 
 #include <chrono>
-#include <cstddef>
-#include <cstdint>
 #include <forward_list>
 #include <functional>
 #include <future>
@@ -29,16 +27,11 @@
 
 #include "keyboard_handler/keyboard_handler.hpp"
 
-#include "rclcpp/generic_client.hpp"
-#include "rclcpp/generic_publisher.hpp"
 #include "rclcpp/node.hpp"
-#include "rclcpp/node_options.hpp"
 #include "rclcpp/publisher.hpp"
 #include "rclcpp/qos.hpp"
 
 #include "rclcpp_action/generic_client.hpp"
-#include "rclcpp_action/types.hpp"
-#include "rcutils/time.h"
 
 #include "rosbag2_cpp/clocks/player_clock.hpp"
 #include "rosbag2_interfaces/msg/read_split_event.hpp"
@@ -95,14 +88,11 @@ public:
   /// Will call Player(node_name, node_options) constructor with node_name = "rosbag2_player".
   /// \param node_options Node options which will be used during construction of the underlying
   /// node.
-  [[deprecated("The rosbag2_transport::Player constructor for the composable player is deprecated. "
-               "Please use rosbag2::Player constructor instead")]]
   ROSBAG2_TRANSPORT_PUBLIC
   explicit Player(const rclcpp::NodeOptions & node_options);
 
   /// \brief Default constructor and entry point for the composable player.
-  /// \note Used from the rosbag2::Player constructor which is registered with ament resource index.
-  /// \details Will construct Player class and initialize play_options, storage_options from node
+  /// Will construct Player class and initialize play_options, storage_options from node
   /// parameters. At the end will call Player::play() to automatically start playback in a
   /// separate thread.
   /// \param node_name Name for the underlying node.
@@ -388,6 +378,13 @@ protected:
   /// \return Number of registered on_play_msg_post_callbacks
   ROSBAG2_TRANSPORT_PUBLIC
   size_t get_number_of_registered_on_play_msg_post_callbacks();
+
+  /// \brief Getter for the first of the currently stored storage options
+  /// \return Copy of the first item in the StorageOptions vector
+  // TODO(morlov): Remove this method in Rolling after Lyrical release
+  [[deprecated("Use rosabg2_transport::Player::get_all_storage_options() instead")]]
+  ROSBAG2_TRANSPORT_PUBLIC
+  rosbag2_storage::StorageOptions get_storage_options();
 
   /// \brief Getter for the currently stored storage options
   /// \return Copy of the currently stored storage options

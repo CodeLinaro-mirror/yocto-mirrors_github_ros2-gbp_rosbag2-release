@@ -58,9 +58,9 @@ class CompressedBagRecorder(Node):
             self.get_clock().now().nanoseconds)
 
 
-def main():
+def main(args=None):
     try:
-        with rclpy.init():
+        with rclpy.init(args=args):
             cbr = CompressedBagRecorder()
             rclpy.spin(cbr)
     except (KeyboardInterrupt, ExternalShutdownException):

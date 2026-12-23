@@ -13,7 +13,6 @@
 // limitations under the License.
 
 #include <cstring>
-#include <functional>
 #include <string>
 
 #include "rcl/service_introspection.h"

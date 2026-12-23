@@ -12,16 +12,12 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#include <cstdint>
 #include <filesystem>
 #include <fstream>
 #include <functional>
-#include <iterator>
 #include <optional>
 #include <regex>
 #include <set>
-#include <sstream>
-#include <stdexcept>
 #include <string>
 #include <unordered_set>
 #include <utility>
@@ -329,6 +325,12 @@ const LocalMessageDefinitionSource::MessageSpec & LocalMessageDefinitionSource::
   // "References and pointers to data stored in the container are only invalidated by erasing that
   // element, even when the corresponding iterator is invalidated."
   return spec;
+}
+
+rosbag2_storage::MessageDefinition LocalMessageDefinitionSource::get_full_text(
+  const std::string & root_type)
+{
+  return get_full_text_ext(root_type, std::string{});
 }
 
 rosbag2_storage::MessageDefinition LocalMessageDefinitionSource::get_full_text_ext(

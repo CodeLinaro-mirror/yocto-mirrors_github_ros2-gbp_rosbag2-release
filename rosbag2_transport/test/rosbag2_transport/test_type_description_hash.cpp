@@ -15,15 +15,8 @@
 #include <gmock/gmock.h>
 
 #include <string>
-#include <vector>
 
-#include "rcl/graph.h"
-#include "rclcpp/node_interfaces/node_graph_interface.hpp"
-#include "rmw/qos_profiles.h"
-#include "rmw/topic_endpoint_info.h"
-#include "rmw/types.h"
 #include "rosbag2_transport/recorder.hpp"
-#include "rosidl_runtime_c/type_hash.h"
 
 using namespace ::testing;  // NOLINT
 
@@ -61,7 +54,7 @@ TEST(TestTopicTypeHash, test_formatting) {
 
 rclcpp::TopicEndpointInfo make_info(rosidl_type_hash_t hash)
 {
-  rcl_topic_endpoint_info_t info = rmw_get_zero_initialized_topic_endpoint_info();
+  rcl_topic_endpoint_info_t info;
   info.topic_type_hash = hash;
   info.topic_type = "topic_type";
   info.node_name = "node_name";

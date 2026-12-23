@@ -52,9 +52,9 @@ class SimpleBagRecorder(Node):
             self.get_clock().now().nanoseconds)
 
 
-def main():
+def main(args=None):
     try:
-        with rclpy.init():
+        with rclpy.init(args=args):
             sbr = SimpleBagRecorder()
             rclpy.spin(sbr)
     except (KeyboardInterrupt, ExternalShutdownException):

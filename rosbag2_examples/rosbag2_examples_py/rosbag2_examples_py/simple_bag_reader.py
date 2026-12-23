@@ -36,7 +36,7 @@ class SimpleBagReader(Node):
 
     def timer_callback(self):
         while self.reader.has_next():
-            msg = self.reader.read_next_ext()
+            msg = self.reader.read_next()
             if msg[0] != 'chatter':
                 continue
             self.publisher.publish(msg[1])
@@ -44,9 +44,9 @@ class SimpleBagReader(Node):
             break
 
 
-def main():
+def main(args=None):
     try:
-        with rclpy.init():
+        with rclpy.init(args=args):
             sbr = SimpleBagReader(sys.argv[1])
             rclpy.spin(sbr)
     except (KeyboardInterrupt, ExternalShutdownException):
